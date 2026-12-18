@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,7 +46,7 @@ public class Developer {
             joinColumns = @JoinColumn(name = "developer_id"),
             inverseJoinColumns = @JoinColumn(name = "skill_id")
     )
-    private List<Skill> skills;
+    private List<Skill> skills = new ArrayList<>();
 
     @Column(name = "linkedin_url")
     private String linkedInURL;
@@ -75,13 +76,13 @@ public class Developer {
 
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.createdAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
+        this.updatedAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     @PreUpdate
     protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
     }
 
 
@@ -131,6 +132,19 @@ public class Developer {
     }
     public List<Skill> getSkills() {
         return skills;
+    }
+
+    /**
+     * Replaces the developer's skills with the given list (used by PUT / PATCH).
+     */
+    public void setSkills(List<Skill> skills) {
+        if(this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
+        this.skills.clear();
+        if(skills != null) {
+            this.skills.addAll(skills);
+        }
     }
 
     public void addSkills(List<Skill> skills) {
@@ -202,6 +216,6 @@ public class Developer {
     }
 
     public int getActiveProjectCount() {
-        return projectsOwned.size();
+        return projectsOwned == null ? 0 : projectsOwned.size();
     }
 }
