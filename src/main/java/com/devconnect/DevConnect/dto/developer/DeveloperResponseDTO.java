@@ -1,57 +1,43 @@
 package com.devconnect.DevConnect.dto.developer;
 
-import com.devconnect.DevConnect.model.Developer;
-
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
+/**
+ * Response body for every endpoint that returns a developer (single object or inside a list/page).
+ * Built by DeveloperMapper in the service layer — never exposes the Developer entity,
+ * its project collections or the Skill entity graph.
+ */
 public class DeveloperResponseDTO {
 
     private Long id;
+
     private String name;
+
     private String email;
+
+    private String phoneNumber;
+
     private String bio;
+
     private Double yearsOfExperience;
+
     private String githubUrl;
+
     private String linkedinUrl;
-    private List<String> skills;    // Flattened from Set<Skill> — client gets names only
-    private int activeProjectCount; // Computed field — not a column in the developer table
+
+    // Flattened from List<Skill> — client gets sorted skill names only
+    private List<String> skills;
+
+    // Computed field — number of projects this developer owns (not a column)
+    private int activeProjectCount;
+
+    // Server-managed timestamps
     private LocalDateTime createdAt;
+
     private LocalDateTime updatedAt;
 
     public DeveloperResponseDTO() {}
-
-    public static DeveloperResponseDTO from(Developer developer) {
-        DeveloperResponseDTO response = new DeveloperResponseDTO();
-        response.id = developer.getDeveloperId();
-        response.name = developer.getName();
-        response.email = developer.getEmail();
-        response.bio = developer.getBio();
-        response.yearsOfExperience = developer.getYearsOfExperience();
-        response.githubUrl = developer.getGitHubURL();
-        response.linkedinUrl = developer.getLinkedInURL();
-
-        // Map the Set<Skill> to a List<String> of skill names
-        // The null check guards against lazy-loading scenarios where skills
-        // might not have been fetched from the database yet.
-        if (developer.getSkills() != null) {
-            response.skills = developer.getSkills()
-                    .stream()
-                    .map(skill -> skill.getName())
-                    .sorted()
-                    .collect(Collectors.toList());
-        } else {
-            response.skills = List.of();
-        }
-
-        response.activeProjectCount = developer.getActiveProjectCount();
-
-        response.createdAt = developer.getCreatedAt();
-        response.updatedAt = developer.getUpdatedAt();
-
-        return response;
-    }
 
     public Long getId() {
         return id;
@@ -75,6 +61,14 @@ public class DeveloperResponseDTO {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
 
     public String getBio() {
@@ -140,4 +134,5 @@ public class DeveloperResponseDTO {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+
 }

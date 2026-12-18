@@ -2,7 +2,16 @@ package com.devconnect.DevConnect.dto.developer;
 
 import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.URL;
+import java.util.List;
 
+
+/**
+ * Request body for POST /api/v1/developers.
+ *
+ * id, createdAt and updatedAt are NOT accepted — they are server-controlled.
+ * skills is a list of skill names (e.g. ["Java", "Spring Boot"]). Each name is resolved
+ * to an existing Skill row (case-insensitive) or a new Skill is created. Optional; defaults to [].
+ */
 public class CreateDeveloperRequestDTO {
 
     @NotBlank(message = "Name is required and must not be blank")
@@ -15,7 +24,6 @@ public class CreateDeveloperRequestDTO {
     private String email;
 
     @NotBlank(message = "Phone is required and must not be blank")
-    @Size(min = 8, max = 16, message = "Phone number must be between 8 and 16 length")
     @Pattern(
             regexp = "^\\+[1-9]\\d{6,14}$",
             message = "Phone number must be in valid E.164 international format (e.g., +919876543210)"
@@ -37,8 +45,10 @@ public class CreateDeveloperRequestDTO {
     @Max(value = 60, message = "Years of experience cannot exceed 60")
     private Double yearsOfExperience;
 
-    public CreateDeveloperRequestDTO() {}
+    @Size(max = 50, message = "A developer can list at most 50 skills")
+    private List<String> skills;
 
+    public CreateDeveloperRequestDTO() {}
 
     public String getName() {
         return name;
@@ -95,4 +105,13 @@ public class CreateDeveloperRequestDTO {
     public void setYearsOfExperience(Double yearsOfExperience) {
         this.yearsOfExperience = yearsOfExperience;
     }
+
+    public List<String> getSkills() {
+        return skills;
+    }
+
+    public void setSkills(List<String> skills) {
+        this.skills = skills;
+    }
+
 }
