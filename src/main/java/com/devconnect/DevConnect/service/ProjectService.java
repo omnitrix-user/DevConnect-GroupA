@@ -1,26 +1,37 @@
 package com.devconnect.DevConnect.service;
 
-import com.devconnect.DevConnect.model.Project;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import com.devconnect.DevConnect.dto.project.CreateProjectRequestDTO;
+import com.devconnect.DevConnect.dto.project.PatchProjectRequestDTO;
+import com.devconnect.DevConnect.dto.project.ProjectResponseDTO;
+import com.devconnect.DevConnect.dto.project.UpdateProjectRequestDTO;
 
 import java.util.List;
-import java.util.Map;
 
 public interface ProjectService {
 
-    public List<Project> getAllProjects();
+    List<ProjectResponseDTO> getAllProjects();
 
-    public Project getProjectById(Long id);
+    /** @throws com.devconnect.DevConnect.exception.ResourceNotFoundException if the id does not exist */
+    ProjectResponseDTO getProjectById(Long id);
 
-    public List<Project> getProjectsBySkill( String skill);
+    /** Projects whose tech stack contains the skill (case-insensitive). Empty list when none match. */
+    List<ProjectResponseDTO> getProjectsBySkill(String skill);
 
-    public List<Project> getProjectsByDeveloperId( Long id);
+    /**
+     * Projects the developer owns or is a member of.
+     * @throws com.devconnect.DevConnect.exception.ResourceNotFoundException if the developer does not exist
+     */
+    List<ProjectResponseDTO> getProjectsByDeveloperId(Long developerId);
 
-    public Project createProject(Project project);
+    /**
+     * @throws com.devconnect.DevConnect.exception.ResourceNotFoundException if ownerId does not exist
+     * @throws com.devconnect.DevConnect.exception.DuplicateResourceException if the owner already has a project with this title
+     */
+    ProjectResponseDTO createProject(CreateProjectRequestDTO createProjectRequestDTO);
 
-    public Project replaceProject(Long id, Project project);
+    /** PUT — full replacement of all client-editable fields (owner is fixed). */
+    ProjectResponseDTO replaceProject(Long id, UpdateProjectRequestDTO updateProjectRequestDTO);
 
-    public Project updateProject(Long id, Map<String, Object> updatedValues);
-
+    /** PATCH — only non-null fields are applied. */
+    ProjectResponseDTO updateProject(Long id, PatchProjectRequestDTO patchProjectRequestDTO);
 }
